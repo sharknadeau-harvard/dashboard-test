@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting test</title>
+<style>
+  :root { --ink: #1f2933; --muted: #5f6b7a; --line: #e3e7ec; --bg: #f6f8fa; --card: #fff;
+          --blue: #2f5fa7; --green: #2e7d4f; --amber: #b7791f; --red: #b83232; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 20px 48px; }
+  .banner { background: #fff7e0; border: 1px solid #f0d58c; color: #6b4e00; border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 20px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .updated { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 13px; }
+  .card .value { font-size: 28px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; font-size: 15px; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; background: #fafbfc; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .bar { height: 10px; border-radius: 5px; background: var(--line); position: relative; min-width: 120px; }
+  .bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+  .how { color: var(--muted); font-size: 14px; margin-top: 24px; line-height: 1.5; }
+  .error { color: var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner">Hosting test with made-up numbers. Nothing on this page is real data.</div>
+  <h1>Hosting test</h1>
+  <p class="updated" id="updated">Loading…</p>
+
+  <div class="cards">
+    <div class="card"><div class="label">Open tickets (sample)</div><div class="value" id="open">–</div></div>
+    <div class="card"><div class="label">Average met % (sample)</div><div class="value" id="met">–</div></div>
+    <div class="card"><div class="label">Teams</div><div class="value" id="teams">–</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Team</th><th class="num">Open</th><th class="num">Met %</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p class="how">This page reads its numbers from <code>data.json</code> each time it opens. Changing that file, by hand or from a scheduled Claude task, updates the page without touching this one.</p>
+</main>
+<script>
+  const color = (p) => (p >= 80 ? 'var(--green)' : p >= 60 ? 'var(--amber)' : 'var(--red)');
+  const el = (id) => document.getElementById(id);
+  // ?t= stops the browser from showing an old copy of the data.
+  fetch('data.json?t=' + Date.now())
+    .then((r) => { if (!r.ok) throw new Error('data.json answered ' + r.status); return r.json(); })
+    .then((d) => {
+      const teams = Array.isArray(d.teams) ? d.teams : [];
+      const when = new Date(d.updated);
+      el('updated').textContent = 'Data last changed ' + (isNaN(when) ? String(d.updated) : when.toLocaleString());
+      el('open').textContent = teams.reduce((s, t) => s + (Number(t.open) || 0), 0).toLocaleString();
+      el('met').textContent = teams.length ? Math.round(teams.reduce((s, t) => s + (Number(t.metPct) || 0), 0) / teams.length) + '%' : '–';
+      el('teams').textContent = teams.length;
+      const body = el('rows');
+      for (const t of teams) {
+        const tr = document.createElement('tr');
+        const p = Math.max(0, Math.min(100, Number(t.metPct) || 0));
+        const name = document.createElement('td'); name.textContent = t.name;
+        const open = document.createElement('td'); open.className = 'num'; open.textContent = Number(t.open) || 0;
+        const met = document.createElement('td'); met.className = 'num'; met.textContent = p + '%';
+        const barCell = document.createElement('td');
+        const bar = document.createElement('div'); bar.className = 'bar';
+        const fill = document.createElement('span'); fill.style.width = p + '%'; fill.style.background = color(p);
+        bar.appendChild(fill); barCell.appendChild(bar);
+        tr.append(name, open, met, barCell);
+        body.appendChild(tr);
+      }
+    })
+    .catch((e) => { el('updated').innerHTML = ''; const s = document.createElement('span'); s.className = 'error'; s.textContent = 'Could not load data.json: ' + e.message; el('updated').appendChild(s); });
+</script>
+</body>
+</html>
