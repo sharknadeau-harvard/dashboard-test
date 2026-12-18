@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-17T23:02:24Z",
+  "updated": "2026-12-18T00:55:51Z",
   "note": "Made-up sample numbers for a hosting test. Not real data.",
   "teams": [
-    { "name": "Team Alpha",   "open": 27, "metPct": 53 },
-    { "name": "Team Bravo",   "open": 35, "metPct": 88 },
-    { "name": "Team Charlie", "open": 38, "metPct": 59 },
-    { "name": "Team Delta",   "open": 22, "metPct": 97 }
+    { "name": "Team Alpha",   "open": 78, "metPct": 86 },
+    { "name": "Team Bravo",   "open": 24, "metPct": 64 },
+    { "name": "Team Charlie", "open": 13, "metPct": 91 },
+    { "name": "Team Delta",   "open": 77, "metPct": 93 }
   ]
 }
